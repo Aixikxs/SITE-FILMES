@@ -1,5 +1,12 @@
 const API="/api";
 const $=s=>document.querySelector(s);
+function updateContent(render){
+  const content=$("#content");
+  const apply=()=>render(content);
+  if(document.startViewTransition && !window.matchMedia("(prefers-reduced-motion: reduce)").matches){
+    document.startViewTransition(apply);
+  }else apply();
+}
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",""":"&quot;","'":"&#39;"}[c]));
 const api=async(path,html=false)=>{
   const r=await fetch(API+path,{headers:{Accept:html?"text/html":"application/json"}});
@@ -88,7 +95,7 @@ async function renderChannels(){
 }
 
 async function home(){
-  $("#content").innerHTML="";
+  updateContent(content=>{content.innerHTML="";});
   await Promise.all([
     renderSection("🎬 Filmes","filme",18),
     renderSection("📺 Séries","serie",18),
@@ -100,12 +107,12 @@ async function home(){
 
 async function category(type){
   const names={filme:"🎬 Filmes",serie:"📺 Séries",anime:"✨ Animes",dorama:"💫 Doramas"};
-  $("#content").innerHTML="";
+  updateContent(content=>{content.innerHTML="";});
   await renderSection(names[type]||"Catálogo",type,48);
 }
 
 async function search(q){
-  $("#content").innerHTML='<section class="section"><div class="section-head"><h2>Resultados</h2></div><div class="grid" id="results"><span class="loading">Pesquisando...</span></div></section>';
+  updateContent(content=>{content.innerHTML='<section class="section"><div class="section-head"><h2>Resultados</h2></div><div class="grid" id="results"><span class="loading">Pesquisando...</span></div></section>';});
   try{
     const data=await api("/lista?category=pesquisa&q="+encodeURIComponent(q)+"&limit=48&format=json");
     const arr=Array.isArray(data)?data:(data?.items||data?.results||[]);
@@ -123,7 +130,7 @@ function setup(){
   document.querySelectorAll("[data-category]").forEach(b=>b.onclick=()=>{
     const c=b.dataset.category;
     if(c==="home")home();
-    else if(c==="canais"){ $("#content").innerHTML="";renderChannels(); }
+    else if(c==="canais"){ updateContent(content=>{content.innerHTML="";});renderChannels(); }
     else category(c);
   });
   $("#searchForm").onsubmit=e=>{e.preventDefault();const q=$("#search").value.trim();if(q)search(q);};
