@@ -7,7 +7,7 @@ function updateContent(render){
     document.startViewTransition(apply);
   }else apply();
 }
-const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",""":"&quot;","'":"&#39;"}[c]));
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const api=async(path,html=false)=>{
   const r=await fetch(API+path,{headers:{Accept:html?"text/html":"application/json"}});
   if(!r.ok)throw Error("API HTTP "+r.status);
